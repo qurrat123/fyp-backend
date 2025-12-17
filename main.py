@@ -1,7 +1,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel   # ✅ add this import
+from pydantic import BaseModel
 from ml.goemotions import predict_emotion
+from ml.daic import predict_phq
 
 app = FastAPI()
 
@@ -24,13 +25,14 @@ class PredictRequest(BaseModel):
 
 @app.post("/predict")
 def predict(req: PredictRequest):
-    # Get emotion prediction from GoEmotions model
-    emotion_result = predict_emotion(req.text)
-    
+    text = req.text.strip()
+
+    emotion_result = predict_emotion(text)
+    phq_result = predict_phq(text)
+
     return {
-        "text_received": req.text,
         "emotion": emotion_result["emotion"],
         "emotion_probs": emotion_result["emotion_probs"],
-        "phq8_score": 8.0,
-        "phq8_binary": 0
+        "phq8_score": phq_result["phq8_score"],
+        "phq8_binary": phq_result["phq8_binary"],
     }
